@@ -102,7 +102,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="w" style="display:flex;gap:12px;align-items:center"><div id="pvw">No photo</div><span><button type="button" id="phb">Choose photo</button> <button type="button" id="phx">Remove</button><input type="file" id="phf" accept="image/*" hidden></span></div>
     <div class="w"><label>Name *<input id="f_name"></label></div>
     <div><label>Girl or boy<select id="f_sex"><option value="">—</option><option>Girl</option><option>Boy</option></select></label></div>
-    <div><label>Age<input id="f_age" type="number" inputmode="numeric" min="1" max="120"></label></div>
+    <div><label>Date of birth<input id="f_dob" type="date"></label></div>
     <div><label>Class<input id="f_cls"></label></div>
     <div><label>Year of study<input id="f_year"></label></div>
     <div><label>Blood group<select id="f_bg"><option value="">Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label></div>
@@ -142,6 +142,7 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 function addM(d,n){const r=new Date(d.getFullYear(),d.getMonth()+n,1),l=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),l));return r}
 const hasMed=s=>{const t=(s||"").trim().toLowerCase();return t!==""&&!/^(none|no|nil|n\/a|na|-|nothing)\.?$/.test(t)};
+function ageOf(d){const b=pd(d.dob);if(b){const t=today();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a<0?null:a}return num(d.age)}
 const ST={ok:["✓","Eligible"],no:["✕","Not eligible"],chk:["?","Check details"]};
 
 function rd(k,f){try{const r=localStorage.getItem(k);return r?JSON.parse(r):f}catch(e){return f}}
@@ -149,8 +150,8 @@ function load(){D=rd(K,[]);if(!Array.isArray(D))D=[];const c=rd(CK,{});if(c&&typ
 function save(){dirty++;try{localStorage.setItem(K,JSON.stringify(D));localStorage.setItem(CK,JSON.stringify(C));localStorage.setItem(DK,dirty)}catch(e){alert("Could not save. Browser storage may be full (photos take space). Save a backup file now.")}}
 
 function elig(d){
-  const R=[],M=[],a=num(d.age),w=num(d.wt),h=num(d.hb);
-  if(a===null)M.push("age");else if(a<C.minAge)R.push("Under "+C.minAge+" years old");
+  const R=[],M=[],a=ageOf(d),w=num(d.wt),h=num(d.hb);
+  if(a===null)M.push("date of birth");else if(a<C.minAge)R.push("Under "+C.minAge+" years old");
   if(w===null)M.push("weight");else if(w<C.minWt)R.push("Weight below "+C.minWt+" kg");
   if(h===null)M.push("Hb");else if(h<C.minHb)R.push("Hb below "+C.minHb);
   if(hasMed(d.med))R.push("Medical: "+d.med.trim());
@@ -183,11 +184,11 @@ function row(l,v,w){return `<div class="k${w?" w":""}"><span>${l}</span><b>${v}<
 const mark=(ok,t)=>esc(t)+` <i class="${ok?"tk":"tx"}">${ok?"✓":"✕"}</i>`;
 function view(id){
   const d=D.find(x=>x.id===id);if(!d)return;cur=id;
-  const e=elig(d),s=ST[e.s],w=num(d.wt),h=num(d.hb),a=num(d.age),ld=pd(d.last),tel=(d.ph||"").replace(/[^\d+]/g,"");
+  const e=elig(d),s=ST[e.s],w=num(d.wt),h=num(d.hb),a=ageOf(d),ld=pd(d.last),tel=(d.ph||"").replace(/[^\d+]/g,"");
   const sp=e.s==="ok"?"Can donate today":e.s==="no"?"Not eligible right now":"Check details: missing "+e.M.join(", ");
   let h5=`<div class="dh"><div class="av">${av(d)}</div><div><h2>${esc(d.name)} ${d.sex==="Girl"?"♀":d.sex==="Boy"?"♂":""}</h2><div class="meta">${esc([d.cls,d.year?"Year "+d.year:""].filter(Boolean).join(" · "))}</div><span class="bgp">${esc(d.bg||"Blood group ?")}</span></div></div>`;
   h5+=`<div class="sp s-${e.s}">${s[0]} ${esc(sp)}${e.s==="no"?`<ul>${e.R.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:""}${e.s==="no"&&e.M.length?`<div style="font-weight:400;margin-top:4px">Also missing: ${esc(e.M.join(", "))}</div>`:""}</div><div class="kv">`;
-  h5+=row("Age",a===null?"Not added":mark(a>=C.minAge,a+" years"));
+  h5+=row("Age",a===null?"Not added":mark(a>=C.minAge,a+" years")+(pd(d.dob)?`<br><small>Born ${esc(fmt(pd(d.dob)))}</small>`:""));
   h5+=row("Weight",w===null?"Not added":mark(w>=C.minWt,w+" kg"));
   h5+=row("Hb",h===null?"Not added":mark(h>=C.minHb,h+" g/dL"));
   h5+=row("Phone",esc(d.ph||"Not added"));
@@ -201,7 +202,7 @@ function view(id){
 function pv(){$("pvw").innerHTML=ph?`<img src="${esc(ph)}" alt="">`:"No photo"}
 function openEdit(id){
   editId=id;const d=D.find(x=>x.id===id)||{x:{}},set=(i,v)=>{$(i).value=v==null?"":v};
-  set("f_name",d.name);set("f_cls",d.cls);set("f_year",d.year);set("f_age",d.age);set("f_sex",d.sex);set("f_bg",d.bg);set("f_wt",d.wt);set("f_hb",d.hb);set("f_ph",d.ph);set("f_last",d.last);set("f_med",d.med);set("f_nt",d.nt);
+  set("f_name",d.name);set("f_cls",d.cls);set("f_year",d.year);set("f_dob",d.dob);set("f_sex",d.sex);set("f_bg",d.bg);set("f_wt",d.wt);set("f_hb",d.hb);set("f_ph",d.ph);set("f_last",d.last);set("f_med",d.med);set("f_nt",d.nt);
   ph=d.photo||"";pv();
   $("xf").innerHTML=C.extra.map((n,i)=>`<div class="w"><label>${esc(n)}<input data-x="${i}" value="${esc((d.x||{})[n]||"")}"></label></div>`).join("");
   $("edt").textContent=id?"Edit donor":"Add donor";$("del").style.visibility=id?"visible":"hidden";$("de").showModal();$("f_name").focus();
@@ -217,10 +218,11 @@ $("sv").onclick=()=>{
   const g=i=>$(i).value.trim(),name=g("f_name");
   if(!name){alert("Please enter a name.");$("f_name").focus();return}
   const chkN=(i,lo,hi,l)=>{const v=g(i);if(v==="")return true;const n=+v;if(isNaN(n)||n<lo||n>hi){alert(l+" must be a number between "+lo+" and "+hi+".");$(i).focus();return false}return true};
-  if(!chkN("f_age",1,120,"Age")||!chkN("f_wt",10,300,"Weight")||!chkN("f_hb",3,25,"Hb"))return;
+  if(!chkN("f_wt",10,300,"Weight")||!chkN("f_hb",3,25,"Hb"))return;
+  const dv=g("f_dob");if(dv&&(!pd(dv)||pd(dv)>today()||pd(dv).getFullYear()<1900)){alert("Please check the date of birth.");$("f_dob").focus();return}
   const lv=g("f_last");if(lv&&pd(lv)&&pd(lv)>today()){alert("Last donated date can’t be in the future.");$("f_last").focus();return}
   const x={};$("xf").querySelectorAll("input").forEach(el=>{x[C.extra[+el.dataset.x]]=el.value.trim()});
-  const o={name,cls:g("f_cls"),year:g("f_year"),age:g("f_age"),sex:g("f_sex"),bg:g("f_bg"),wt:g("f_wt"),hb:g("f_hb"),ph:g("f_ph"),last:lv,med:g("f_med"),nt:g("f_nt"),photo:ph,x};
+  const o={name,cls:g("f_cls"),year:g("f_year"),dob:dv,age:dv?"":((D.find(z=>z.id===editId)||{}).age||""),sex:g("f_sex"),bg:g("f_bg"),wt:g("f_wt"),hb:g("f_hb"),ph:g("f_ph"),last:lv,med:g("f_med"),nt:g("f_nt"),photo:ph,x};
   let id=editId;const ex=id&&D.find(z=>z.id===id);
   if(ex){Object.assign(ex,o,{x:Object.assign({},ex.x,x)})}else{id=uid();D.push(Object.assign({id},o))}
   save();$("de").close();render();view(id);
@@ -252,20 +254,20 @@ function doBackup(){dl("donors-backup-"+iso(today())+".json",JSON.stringify({v:2
 $("bk").onclick=doBackup;
 $("warn").onclick=e=>{if(e.target.tagName==="BUTTON")doBackup()};
 $("csv").onclick=()=>{
-  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`,H=["Name","Class","Year of study","Age","Girl/Boy","Blood group","Weight","Hb","Phone","Last donated","Medical","Notes",...C.extra,"Eligibility"];
+  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`,H=["Name","Class","Year of study","Date of birth","Age","Girl/Boy","Blood group","Weight","Hb","Phone","Last donated","Medical","Notes",...C.extra,"Eligibility"];
   const L=[H.map(q).join(",")];
-  [...D].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).forEach(d=>L.push([d.name,d.cls,d.year,d.age,d.sex,d.bg,d.wt,d.hb,d.ph,d.last,d.med,d.nt,...C.extra.map(n=>(d.x||{})[n]),ST[elig(d).s][1]].map(q).join(",")));
+  [...D].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).forEach(d=>L.push([d.name,d.cls,d.year,d.dob,ageOf(d),d.sex,d.bg,d.wt,d.hb,d.ph,d.last,d.med,d.nt,...C.extra.map(n=>(d.x||{})[n]),ST[elig(d).s][1]].map(q).join(",")));
   dl("donors-"+iso(today())+".csv","\ufeff"+L.join("\r\n"),"text/csv");
 };
 
-const AL={name:["name"],cls:["class"],year:["year of study","year"],age:["age"],sex:["girl/boy","sex","gender"],bg:["blood group","bg","blood"],wt:["weight","weight (kg)","wt"],hb:["hb","hb (g/dl)"],ph:["phone","phone number"],last:["last donated"],med:["medical","allergies","allergies/medical"],nt:["notes"]};
+const AL={name:["name"],cls:["class"],year:["year of study","year"],dob:["date of birth","dob","birth date"],age:["age"],sex:["girl/boy","sex","gender"],bg:["blood group","bg","blood"],wt:["weight","weight (kg)","wt"],hb:["hb","hb (g/dl)"],ph:["phone","phone number"],last:["last donated"],med:["medical","allergies","allergies/medical"],nt:["notes"]};
 function clean(o){
   const r={id:(typeof o.id==="string"&&o.id)?o.id.slice(0,40):uid(),x:{}},s=(v,n)=>v==null?"":String(v).trim().slice(0,n||500);
   ["name","cls","year","ph","med","nt"].forEach(k=>r[k]=s(o[k]));
   ["age","wt","hb"].forEach(k=>{const n=num(s(o[k]));r[k]=n===null?"":String(n)});
   const sx=s(o.sex);r.sex=/^(g|f)/i.test(sx)?"Girl":/^(b|m)/i.test(sx)?"Boy":"";
   const b=s(o.bg).toUpperCase();r.bg=GR.includes(b)?b:"";
-  r.last=pd(s(o.last))?s(o.last):"";
+  r.last=pd(s(o.last))?s(o.last):"";r.dob=pd(s(o.dob))?s(o.dob):"";
   r.photo=/^data:image\//.test(o.photo||"")?o.photo:"";
   if(o.x&&typeof o.x==="object")Object.keys(o.x).forEach(k=>r.x[k]=s(o.x[k],300));
   return r;
