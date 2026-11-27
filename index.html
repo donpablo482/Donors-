@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Donor Register</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#b3202a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Donors">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#faf7f6;--sf:#fff;--tx:#241a1a;--mu:#7a6b6b;--bd:#e6dcda;--ac:#b3202a;--ac2:#fbe9ea;--ok:#1f7a4d;--okb:#e2f3ea;--wn:#a15c00;--wnb:#fdf0d9;--no:#b3202a;--nob:#fbe3e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171212;--sf:#221a1a;--tx:#f3eaea;--mu:#a89a9a;--bd:#3a2e2e;--ac:#ef5a64;--ac2:#3a1c1f;--ok:#6ad39b;--okb:#17301f;--wn:#f0b45a;--wnb:#33260f;--no:#ff8a92;--nob:#3a1c1f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171212;--sf:#221a1a;--tx:#f3eaea;--mu:#a89a9a;--bd:#3a2e2e;--ac:#ef5a64;--ac2:#3a1c1f;--ok:#6ad39b;--okb:#17301f;--wn:#f0b45a;--wnb:#33260f;--no:#ff8a92;--nob:#3a1c1f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+h1{font:700 24px/1.2 Georgia,"Times New Roman",serif;margin:0}
+h1 small{display:block;font:14px "Segoe UI",system-ui,sans-serif;color:var(--mu);margin-top:2px}
+h2{font:700 20px/1.2 Georgia,serif;margin:0}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+button,.btn{cursor:pointer;border:1px solid var(--bd);background:var(--sf);border-radius:8px;padding:8px 12px;text-decoration:none;display:inline-block;color:var(--tx)}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bar input[type=search]{flex:1 1 200px}
+input,select,textarea{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:9px 10px}
+.rules{font-size:13px;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.chip{border-radius:999px;padding:4px 11px;font-size:14px}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.cnt{color:var(--mu);font-size:14px;margin:4px 0 8px}
+.warn{background:var(--wnb);color:var(--wn);border-radius:8px;padding:8px 12px;margin-bottom:10px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.card{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.av{width:52px;height:52px;border-radius:50%;background:var(--ac2);color:var(--ac);display:grid;place-items:center;font:700 20px Georgia,serif;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font-weight:600}.sx{color:var(--mu)}
+.meta{color:var(--mu);font-size:14px}
+.why{font-size:13px;margin-top:2px}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.bgp{font:700 14px Georgia,serif;background:var(--ac);color:#fff;border-radius:6px;padding:1px 8px}
+.pill{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.s-ok{background:var(--okb);color:var(--ok)}.s-no{background:var(--nob);color:var(--no)}.s-chk{background:var(--wnb);color:var(--wn)}
+.why.no{color:var(--no)}.why.chk{color:var(--wn)}
+.tk{color:var(--ok);font-style:normal}.tx{color:var(--no);font-style:normal}
+.empty{text-align:center;color:var(--mu);padding:32px 8px;border:1px dashed var(--bd);border-radius:10px}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);width:min(520px,95vw);max-height:92vh;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.dh .av{width:84px;height:84px;font-size:32px}
+.sp{border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:600}
+.sp ul{margin:6px 0 0;padding-left:20px;font-weight:400}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.k{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.k span{display:block;font-size:12px;color:var(--mu)}
+.k.w{grid-column:1/-1;white-space:pre-wrap}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:block;font-size:14px;color:var(--mu)}
+.f .w,#xf .w{grid-column:1/-1}
+#xf{display:contents}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:14px}
+#pvw{width:64px;height:64px;border-radius:50%;background:var(--ac2);color:var(--mu);display:grid;place-items:center;font-size:12px;overflow:hidden}
+#pvw img{width:100%;height:100%;object-fit:cover}
+@media (max-width:480px){.f{grid-template-columns:1fr}.card{grid-template-columns:44px 1fr auto}.av{width:44px;height:44px;font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Donor Register<small>Who can donate today?</small></h1>
+  <span style="display:flex;gap:8px"><button id="setb">Settings</button><button class="p" id="add">+ Add donor</button></span>
+</header>
+<div class="rules" id="rules"></div>
+<div class="bar">
+  <input type="search" id="q" placeholder="Search name, class, phone, notes…" aria-label="Search">
+  <select id="fs" aria-label="Eligibility" style="width:auto"><option value="">Eligibility: all</option><option value="ok">Eligible now</option><option value="no">Not eligible</option><option value="chk">Check details</option></select>
+  <select id="fx" aria-label="Girl or boy" style="width:auto"><option value="">Girl/Boy: all</option><option>Girl</option><option>Boy</option></select>
+</div>
+<div class="chips" id="chips"></div>
+<div class="warn" id="warn" style="display:none"></div>
+<div class="cnt" id="cnt"></div>
+<div id="list"></div>
+<div class="bar" style="margin-top:16px">
+  <button id="bk">Save backup file</button>
+  <button id="imp">Restore from file</button>
+  <button id="csv">Export CSV</button>
+  <input type="file" id="file" accept=".json,.csv,text/csv,application/json" hidden>
+</div>
+<p class="meta">Your list is stored in this browser. “Save backup file” keeps everything, including photos. “Export CSV” is for spreadsheets (no photos). To restore, tap “Restore from file” and pick a backup (.json) or a CSV.</p>
+</div>
+
+<dialog id="dv"><div id="dvb"></div></dialog>
+
+<dialog id="de">
+  <h2 id="edt">Add donor</h2>
+  <div class="f" style="margin-top:12px">
+    <div class="w" style="display:flex;gap:12px;align-items:center"><div id="pvw">No photo</div><span><button type="button" id="phb">Choose photo</button> <button type="button" id="phx">Remove</button><input type="file" id="phf" accept="image/*" hidden></span></div>
+    <div class="w"><label>Name *<input id="f_name"></label></div>
+    <div><label>Girl or boy<select id="f_sex"><option value="">—</option><option>Girl</option><option>Boy</option></select></label></div>
+    <div><label>Age<input id="f_age" type="number" inputmode="numeric" min="1" max="120"></label></div>
+    <div><label>Class<input id="f_cls"></label></div>
+    <div><label>Year of study<input id="f_year"></label></div>
+    <div><label>Blood group<select id="f_bg"><option value="">Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label></div>
+    <div><label>Phone<input id="f_ph" type="tel" inputmode="tel"></label></div>
+    <div><label>Weight (kg)<input id="f_wt" type="number" inputmode="decimal" step="any"></label></div>
+    <div><label>Hb (g/dL)<input id="f_hb" type="number" inputmode="decimal" step="any"></label></div>
+    <div class="w"><label>Last donated<input id="f_last" type="date"></label></div>
+    <div class="w"><label>Allergies, diseases or other reason they can’t donate (leave empty if none)<textarea id="f_med" rows="2"></textarea></label></div>
+    <div id="xf"></div>
+    <div class="w"><label>Notes<textarea id="f_nt" rows="3"></textarea></label></div>
+  </div>
+  <div class="row"><button id="del">Delete</button><span><button id="cx">Cancel</button> <button class="p" id="sv">Save donor</button></span></div>
+</dialog>
+
+<dialog id="ds">
+  <h2>Settings</h2>
+  <div class="f" style="margin-top:12px">
+    <div><label>Minimum age<input id="s_age" type="number" inputmode="numeric"></label></div>
+    <div><label>Minimum weight (kg)<input id="s_wt" type="number" inputmode="decimal" step="any"></label></div>
+    <div><label>Minimum Hb (g/dL)<input id="s_hb" type="number" inputmode="decimal" step="any"></label></div>
+    <div><label>Months between donations<input id="s_gap" type="number" inputmode="numeric"></label></div>
+    <div class="w"><label>Extra detail fields, separated by commas (e.g. Address, Parent phone)<input id="s_x"></label></div>
+  </div>
+  <div class="row"><span></span><span><button id="scx">Cancel</button> <button class="p" id="ssv">Save settings</button></span></div>
+</dialog>
+
+<script>
+const GR=["A+","A-","B+","B-","AB+","AB-","O+","O-"],K="donors-v2",CK="donors-v2-cfg",DK="donors-v2-dirty";
+let D=[],C={minAge:18,minWt:50,minHb:12,gap:3,extra:[]},dirty=0,gsel="",cur=null,editId=null,ph="";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>(v===""||v==null||isNaN(+v))?null:+v;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+function addM(d,n){const r=new Date(d.getFullYear(),d.getMonth()+n,1),l=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),l));return r}
+const hasMed=s=>{const t=(s||"").trim().toLowerCase();return t!==""&&!/^(none|no|nil|n\/a|na|-|nothing)\.?$/.test(t)};
+const ST={ok:["✓","Eligible"],no:["✕","Not eligible"],chk:["?","Check details"]};
+
+function rd(k,f){try{const r=localStorage.getItem(k);return r?JSON.parse(r):f}catch(e){return f}}
+function load(){D=rd(K,[]);if(!Array.isArray(D))D=[];const c=rd(CK,{});if(c&&typeof c==="object")C=Object.assign(C,c);if(!Array.isArray(C.extra))C.extra=[];dirty=+rd(DK,0)||0}
+function save(){dirty++;try{localStorage.setItem(K,JSON.stringify(D));localStorage.setItem(CK,JSON.stringify(C));localStorage.setItem(DK,dirty)}catch(e){alert("Could not save. Browser storage may be full (photos take space). Save a backup file now.")}}
+
+function elig(d){
+  const R=[],M=[],a=num(d.age),w=num(d.wt),h=num(d.hb);
+  if(a===null)M.push("age");else if(a<C.minAge)R.push("Under "+C.minAge+" years old");
+  if(w===null)M.push("weight");else if(w<C.minWt)R.push("Weight below "+C.minWt+" kg");
+  if(h===null)M.push("Hb");else if(h<C.minHb)R.push("Hb below "+C.minHb);
+  if(hasMed(d.med))R.push("Medical: "+d.med.trim());
+  const ld=pd(d.last);let next=null;
+  if(ld){next=addM(ld,C.gap);if(next>today())R.push("Donated recently. Can donate from "+fmt(next))}
+  return {s:R.length?"no":M.length?"chk":"ok",R,M,next};
+}
+function av(d){return /^data:image\//.test(d.photo||"")?`<img src="${esc(d.photo)}" alt="">`:esc((d.name||"?").trim().charAt(0).toUpperCase())}
+
+function card(d){
+  const e=elig(d),s=ST[e.s],sub=[d.cls,d.year?"Year "+d.year:""].filter(Boolean).join(" · ");
+  const why=e.s==="no"?e.R[0]+(e.R.length>1?" (+"+(e.R.length-1)+" more)":""):e.s==="chk"?"Add: "+e.M.join(", "):"";
+  return `<div class="card" tabindex="0" role="button" data-id="${esc(d.id)}"><div class="av">${av(d)}</div><div><div class="nm">${esc(d.name)} <span class="sx">${d.sex==="Girl"?"♀":d.sex==="Boy"?"♂":""}</span></div><div class="meta">${esc(sub)}</div>${why?`<div class="why ${e.s}">${esc(why)}</div>`:""}</div><div class="rt"><span class="bgp">${esc(d.bg||"?")}</span><span class="pill s-${e.s}">${s[0]} ${s[1]}</span></div></div>`;
+}
+function chips(){$("chips").innerHTML=["All",...GR].map(g=>`<button class="chip${(g==="All"&&!gsel)||g===gsel?" on":""}" data-g="${g}">${g}</button>`).join("")}
+function render(){
+  $("rules").textContent=`Eligible if: age ${C.minAge}+ · weight ${C.minWt} kg+ · Hb ${C.minHb}+ · ${C.gap} month${C.gap==1?"":"s"} since last donation · no allergies or medical issues`;
+  const q=$("q").value.trim().toLowerCase(),fs=$("fs").value,fx=$("fx").value,cnt={ok:0,no:0,chk:0};
+  D.forEach(d=>cnt[elig(d).s]++);
+  const res=D.filter(d=>(!gsel||d.bg===gsel)&&(!fx||d.sex===fx)&&(!fs||elig(d).s===fs)&&
+    (!q||[d.name,d.cls,d.year,d.ph,d.bg,d.med,d.nt,...Object.values(d.x||{})].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  $("cnt").textContent=`Showing ${res.length} of ${D.length} · ${cnt.ok} eligible · ${cnt.no} not eligible · ${cnt.chk} need details`;
+  $("list").innerHTML=res.length?res.map(card).join(""):`<div class="empty">${D.length?"No donors match these filters.":"No donors yet. Tap “Add donor” to start, or “Restore from file” to load a backup."}</div>`;
+  const b=$("warn");
+  if(D.length&&dirty>0){b.style.display="flex";b.innerHTML=`<span>${dirty} change${dirty>1?"s":""} not saved to a backup file yet.</span><button class="p">Save backup file</button>`}else b.style.display="none";
+}
+
+function row(l,v,w){return `<div class="k${w?" w":""}"><span>${l}</span><b>${v}</b></div>`}
+const mark=(ok,t)=>esc(t)+` <i class="${ok?"tk":"tx"}">${ok?"✓":"✕"}</i>`;
+function view(id){
+  const d=D.find(x=>x.id===id);if(!d)return;cur=id;
+  const e=elig(d),s=ST[e.s],w=num(d.wt),h=num(d.hb),a=num(d.age),ld=pd(d.last),tel=(d.ph||"").replace(/[^\d+]/g,"");
+  const sp=e.s==="ok"?"Can donate today":e.s==="no"?"Not eligible right now":"Check details: missing "+e.M.join(", ");
+  let h5=`<div class="dh"><div class="av">${av(d)}</div><div><h2>${esc(d.name)} ${d.sex==="Girl"?"♀":d.sex==="Boy"?"♂":""}</h2><div class="meta">${esc([d.cls,d.year?"Year "+d.year:""].filter(Boolean).join(" · "))}</div><span class="bgp">${esc(d.bg||"Blood group ?")}</span></div></div>`;
+  h5+=`<div class="sp s-${e.s}">${s[0]} ${esc(sp)}${e.s==="no"?`<ul>${e.R.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:""}${e.s==="no"&&e.M.length?`<div style="font-weight:400;margin-top:4px">Also missing: ${esc(e.M.join(", "))}</div>`:""}</div><div class="kv">`;
+  h5+=row("Age",a===null?"Not added":mark(a>=C.minAge,a+" years"));
+  h5+=row("Weight",w===null?"Not added":mark(w>=C.minWt,w+" kg"));
+  h5+=row("Hb",h===null?"Not added":mark(h>=C.minHb,h+" g/dL"));
+  h5+=row("Phone",esc(d.ph||"Not added"));
+  h5+=row("Last donated",ld?esc(fmt(ld))+`<br><small>Next: ${esc(fmt(e.next))}</small>`:"Never / not recorded");
+  h5+=row("Allergies / medical",hasMed(d.med)?`<span class="tx">${esc(d.med)}</span>`:"None");
+  C.extra.forEach(n=>{h5+=row(esc(n),esc((d.x||{})[n]||"—"))});
+  if(d.nt)h5+=row("Notes",esc(d.nt),1);
+  h5+=`</div><div class="row"><button id="v_x">Close</button><span>${tel?`<a class="btn" href="tel:${esc(tel)}">Call</a> `:""}<button id="v_d">Donated today</button> <button class="p" id="v_e">Edit</button></span></div>`;
+  $("dvb").innerHTML=h5;if(!$("dv").open)$("dv").showModal();
+}
+function pv(){$("pvw").innerHTML=ph?`<img src="${esc(ph)}" alt="">`:"No photo"}
+function openEdit(id){
+  editId=id;const d=D.find(x=>x.id===id)||{x:{}},set=(i,v)=>{$(i).value=v==null?"":v};
+  set("f_name",d.name);set("f_cls",d.cls);set("f_year",d.year);set("f_age",d.age);set("f_sex",d.sex);set("f_bg",d.bg);set("f_wt",d.wt);set("f_hb",d.hb);set("f_ph",d.ph);set("f_last",d.last);set("f_med",d.med);set("f_nt",d.nt);
+  ph=d.photo||"";pv();
+  $("xf").innerHTML=C.extra.map((n,i)=>`<div class="w"><label>${esc(n)}<input data-x="${i}" value="${esc((d.x||{})[n]||"")}"></label></div>`).join("");
+  $("edt").textContent=id?"Edit donor":"Add donor";$("del").style.visibility=id?"visible":"hidden";$("de").showModal();$("f_name").focus();
+}
+function shrink(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,240/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};i.onerror=()=>alert("Could not read that image.");i.src=r.result};r.onerror=()=>alert("Could not read that file.");r.readAsDataURL(file)}
+
+$("add").onclick=()=>openEdit(null);
+$("cx").onclick=()=>$("de").close();
+$("phb").onclick=()=>$("phf").click();
+$("phx").onclick=()=>{ph="";pv()};
+$("phf").onchange=e=>{const f=e.target.files[0];if(f)shrink(f,u=>{ph=u;pv()});e.target.value=""};
+$("sv").onclick=()=>{
+  const g=i=>$(i).value.trim(),name=g("f_name");
+  if(!name){alert("Please enter a name.");$("f_name").focus();return}
+  const chkN=(i,lo,hi,l)=>{const v=g(i);if(v==="")return true;const n=+v;if(isNaN(n)||n<lo||n>hi){alert(l+" must be a number between "+lo+" and "+hi+".");$(i).focus();return false}return true};
+  if(!chkN("f_age",1,120,"Age")||!chkN("f_wt",10,300,"Weight")||!chkN("f_hb",3,25,"Hb"))return;
+  const lv=g("f_last");if(lv&&pd(lv)&&pd(lv)>today()){alert("Last donated date can’t be in the future.");$("f_last").focus();return}
+  const x={};$("xf").querySelectorAll("input").forEach(el=>{x[C.extra[+el.dataset.x]]=el.value.trim()});
+  const o={name,cls:g("f_cls"),year:g("f_year"),age:g("f_age"),sex:g("f_sex"),bg:g("f_bg"),wt:g("f_wt"),hb:g("f_hb"),ph:g("f_ph"),last:lv,med:g("f_med"),nt:g("f_nt"),photo:ph,x};
+  let id=editId;const ex=id&&D.find(z=>z.id===id);
+  if(ex){Object.assign(ex,o,{x:Object.assign({},ex.x,x)})}else{id=uid();D.push(Object.assign({id},o))}
+  save();$("de").close();render();view(id);
+};
+$("del").onclick=()=>{if(editId&&confirm("Delete this donor? This can’t be undone.")){D=D.filter(z=>z.id!==editId);save();$("de").close();if($("dv").open)$("dv").close();render()}};
+$("dvb").onclick=e=>{
+  const t=e.target.id;if(!t)return;
+  if(t==="v_x")$("dv").close();
+  else if(t==="v_e"){const id=cur;$("dv").close();openEdit(id)}
+  else if(t==="v_d"){const d=D.find(z=>z.id===cur);if(d&&confirm("Record "+d.name+" as donated today?")){d.last=iso(today());save();render();view(cur)}}
+};
+$("setb").onclick=()=>{$("s_age").value=C.minAge;$("s_wt").value=C.minWt;$("s_hb").value=C.minHb;$("s_gap").value=C.gap;$("s_x").value=C.extra.join(", ");$("ds").showModal()};
+$("scx").onclick=()=>$("ds").close();
+$("ssv").onclick=()=>{
+  const v=(i,lo,hi,l)=>{const n=+$(i).value;if($(i).value.trim()===""||isNaN(n)||n<lo||n>hi){alert(l+" must be between "+lo+" and "+hi+".");$(i).focus();return null}return n};
+  const a=v("s_age",1,100,"Minimum age");if(a===null)return;const w=v("s_wt",20,200,"Minimum weight");if(w===null)return;
+  const h=v("s_hb",5,20,"Minimum Hb");if(h===null)return;const gp=v("s_gap",0,24,"Months between donations");if(gp===null)return;
+  const ex=[...new Set($("s_x").value.split(",").map(s=>s.trim()).filter(Boolean))].slice(0,10);
+  C={minAge:a,minWt:w,minHb:h,gap:Math.round(gp),extra:ex};save();$("ds").close();render();
+};
+$("chips").onclick=e=>{const g=e.target.dataset.g;if(!g)return;gsel=g==="All"?"":g;chips();render()};
+const openCard=e=>{const c=e.target.closest("[data-id]");if(c)view(c.dataset.id)};
+$("list").onclick=openCard;
+$("list").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(e)}};
+["q","fs","fx"].forEach(i=>$(i).oninput=render);
+
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function doBackup(){dl("donors-backup-"+iso(today())+".json",JSON.stringify({v:2,cfg:C,donors:D}),"application/json");dirty=0;try{localStorage.setItem(DK,0)}catch(e){}render()}
+$("bk").onclick=doBackup;
+$("warn").onclick=e=>{if(e.target.tagName==="BUTTON")doBackup()};
+$("csv").onclick=()=>{
+  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`,H=["Name","Class","Year of study","Age","Girl/Boy","Blood group","Weight","Hb","Phone","Last donated","Medical","Notes",...C.extra,"Eligibility"];
+  const L=[H.map(q).join(",")];
+  [...D].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).forEach(d=>L.push([d.name,d.cls,d.year,d.age,d.sex,d.bg,d.wt,d.hb,d.ph,d.last,d.med,d.nt,...C.extra.map(n=>(d.x||{})[n]),ST[elig(d).s][1]].map(q).join(",")));
+  dl("donors-"+iso(today())+".csv","\ufeff"+L.join("\r\n"),"text/csv");
+};
+
+const AL={name:["name"],cls:["class"],year:["year of study","year"],age:["age"],sex:["girl/boy","sex","gender"],bg:["blood group","bg","blood"],wt:["weight","weight (kg)","wt"],hb:["hb","hb (g/dl)"],ph:["phone","phone number"],last:["last donated"],med:["medical","allergies","allergies/medical"],nt:["notes"]};
+function clean(o){
+  const r={id:(typeof o.id==="string"&&o.id)?o.id.slice(0,40):uid(),x:{}},s=(v,n)=>v==null?"":String(v).trim().slice(0,n||500);
+  ["name","cls","year","ph","med","nt"].forEach(k=>r[k]=s(o[k]));
+  ["age","wt","hb"].forEach(k=>{const n=num(s(o[k]));r[k]=n===null?"":String(n)});
+  const sx=s(o.sex);r.sex=/^(g|f)/i.test(sx)?"Girl":/^(b|m)/i.test(sx)?"Boy":"";
+  const b=s(o.bg).toUpperCase();r.bg=GR.includes(b)?b:"";
+  r.last=pd(s(o.last))?s(o.last):"";
+  r.photo=/^data:image\//.test(o.photo||"")?o.photo:"";
+  if(o.x&&typeof o.x==="object")Object.keys(o.x).forEach(k=>r.x[k]=s(o.x[k],300));
+  return r;
+}
+function parseCSV(t){
+  const rows=[];let cur=[],v="",inq=false;t=t.replace(/^\ufeff/,"");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inq){if(c=='"'&&t[i+1]=='"'){v+='"';i++}else if(c=='"')inq=false;else v+=c}
+    else if(c=='"')inq=true;else if(c==","){cur.push(v);v=""}
+    else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;cur.push(v);rows.push(cur);cur=[];v=""}else v+=c}
+  if(v||cur.length){cur.push(v);rows.push(cur)}
+  return rows;
+}
+function addList(list){
+  let n=0,skip=0;
+  list.forEach(o=>{const r=clean(o);if(!r.name)return;
+    if(D.some(z=>z.id===r.id||((z.name||"").toLowerCase()===r.name.toLowerCase()&&z.ph===r.ph))){skip++;return}
+    D.push(r);n++});
+  save();render();alert(n+" donors added"+(skip?", "+skip+" already in the list were skipped":"")+".");
+}
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onerror=()=>alert("Could not read that file.");
+  r.onload=()=>{
+    try{
+      const t=String(r.result);
+      if(/^\s*[\[{]/.test(t.replace(/^\ufeff/,""))){
+        const o=JSON.parse(t.replace(/^\ufeff/,"")),list=Array.isArray(o)?o:o.donors;
+        if(!Array.isArray(list))throw new Error("bad");
+        if(o.cfg&&!Array.isArray(o)&&!D.length){C=Object.assign(C,o.cfg);if(!Array.isArray(C.extra))C.extra=[]}
+        addList(list);
+      }else{
+        const rows=parseCSV(t);if(rows.length<2)throw new Error("empty");
+        const h=rows[0].map(s=>s.trim().toLowerCase()),idx=names=>h.findIndex(x=>names.includes(x));
+        const map={};Object.keys(AL).forEach(k=>map[k]=idx(AL[k]));
+        const xm=C.extra.map(n=>[n,h.indexOf(n.toLowerCase())]);
+        addList(rows.slice(1).map(c=>{const o={x:{}};Object.keys(map).forEach(k=>{o[k]=map[k]>=0?c[map[k]]:""});xm.forEach(([n,i])=>{if(i>=0)o.x[n]=c[i]});return o}));
+      }
+    }catch(err){alert("That file couldn’t be read as a backup or CSV.")}
+    $("file").value="";
+  };
+  r.readAsText(f);
+};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
+load();chips();render();
+</script>
+</body>
+</html>
